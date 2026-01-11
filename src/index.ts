@@ -26,7 +26,7 @@ export class BunSSEServerTransport {
    * Creates a Response object suitable for Bun.serve to return.
    * This method should be called to get the Response for the initial SSE request.
    */
-  createResponse(): Promise<Response> {
+  createResponse(req?: Request): Promise<Response> {
     if (this._responseObj) {
       return Promise.resolve(this._responseObj);
     }
@@ -45,12 +45,15 @@ export class BunSSEServerTransport {
       )
     );
 
+    const allow_origin = req ? new URL(req.url).origin : '*'
+
     // Create the response
     this._responseObj = new Response(readable, {
       headers: {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
         Connection: "keep-alive",
+        "Access-Control-Allow-Origin": allow_origin
       },
     });
 
@@ -89,7 +92,12 @@ export class BunSSEServerTransport {
       const body = await req.json();
       await this.handleMessage(body);
 
-      return new Response("Accepted", { status: 202 });
+      return new Response("Accepted", {
+        status: 202,
+        headers: {
+          "Access-Control-Allow-Origin": new URL(req.url).origin
+        }
+      });
     } catch (error) {
       this.onerror?.(error);
       return new Response(String(error), { status: 400 });
