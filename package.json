@@ -7,6 +7,11 @@
     "prepublishOnly": "bun run build",
     "test": "bun test"
   },
+  "exports": {
+    ".": {
+      "import": "./src/index.ts"
+    }
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "bun-plugin-dts": "^0.3.0"
