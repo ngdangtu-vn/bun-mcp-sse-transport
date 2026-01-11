@@ -45,15 +45,13 @@ export class BunSSEServerTransport {
       )
     );
 
-    const allow_origin = req ? new URL(req.url).origin : '*'
-
     // Create the response
     this._responseObj = new Response(readable, {
       headers: {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
         Connection: "keep-alive",
-        "Access-Control-Allow-Origin": allow_origin
+        "Access-Control-Allow-Origin": "*"
       },
     });
 
@@ -95,7 +93,7 @@ export class BunSSEServerTransport {
       return new Response("Accepted", {
         status: 202,
         headers: {
-          "Access-Control-Allow-Origin": new URL(req.url).origin
+          "Access-Control-Allow-Origin": "*"
         }
       });
     } catch (error) {
